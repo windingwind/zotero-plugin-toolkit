@@ -1,5 +1,6 @@
 import type { BasicOptions } from "../basic.js";
 import { BasicTool } from "../basic.js";
+import { setElementAttribute } from "../utils/attributes.js";
 
 /**
  * UI APIs. Create elements and manage them.
@@ -150,32 +151,12 @@ export class UITool extends BasicTool {
     tagName: string,
     props?: ElementProps,
   ): HTMLElement | XULElement | SVGElement;
-  /**
-   * @deprecated
-   * @param doc target document, e.g. Zotero main window.document
-   * @param tagName element tag name, e.g. `hbox`, `div`
-   * @param namespace default "html"
-   * @param enableElementRecord If current element will be recorded and maintained by toolkit. If not set, use this.enableElementRecordGlobal
-   */
-  createElement(
-    doc: Document,
-    tagName: string,
-    namespace?: "html" | "svg" | "xul",
-    enableElementRecord?: boolean,
-  ): HTMLElement | XULElement | SVGElement | DocumentFragment;
   createElement(...args: any[]) {
     const doc = args[0] as Document;
     const tagName = args[1].toLowerCase() as string;
-    let props: ElementProps = args[2] || {};
+    const props: ElementProps = args[2] || {};
     if (!tagName) {
       return;
-    }
-    // string, use the old create
-    if (typeof args[2] === "string") {
-      props = {
-        namespace: args[2] as "html" | "xul" | "svg",
-        enableElementRecord: args[3],
-      };
     }
 
     if (
@@ -185,9 +166,6 @@ export class UITool extends BasicTool {
     ) {
       this.log(props);
     }
-    //
-    props.properties = props.properties || props.directAttributes;
-    props.children = props.children || props.subElementOptions;
 
     let elem: HTMLElement | DocumentFragment | SVGElement | XULElement;
     if (tagName === "fragment") {
@@ -277,7 +255,7 @@ export class UITool extends BasicTool {
       if (props.attributes && Object.keys(props.attributes).length) {
         Object.keys(props.attributes).forEach((k) => {
           const v = props.attributes![k];
-          typeof v !== "undefined" && realElem!.setAttribute(k, String(v));
+          typeof v !== "undefined" && setElementAttribute(realElem!, k, v);
         });
       }
       // Add classes after attributes, as user may set the class attribute
@@ -462,13 +440,10 @@ export interface ElementProps {
    */
   properties?: { [key: string]: unknown };
   /**
-   * @deprecated Use `properties`
-   */
-  directAttributes?: {
-    [key: string]: string | boolean | number | null | undefined;
-  };
-  /**
-   * Set with `elem.setAttribute()`
+   * Set with `elem.setAttribute()`.
+   *
+   * `hidden`, `collapsed`, `selected`, `disabled` and `checked` are boolean
+   * attributes: `false`, `null` and `"false"` remove them, any other value adds them.
    */
   attributes?: { [key: string]: string | boolean | number | null | undefined };
   /**
@@ -509,10 +484,6 @@ export interface ElementProps {
    * @param options
    */
   customCheck?: (doc: Document, options: ElementProps) => boolean;
-  /**
-   * @deprecated Use `children`
-   */
-  subElementOptions?: Array<TagElementProps>;
   /**
    * Enable elements to be recorded by the toolkit so it can be removed when calling `unregisterAll`.
    */

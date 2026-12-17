@@ -1,5 +1,9 @@
 import type { ElementProps, TagElementProps } from "../tools/ui.js";
 import { UITool } from "../tools/ui.js";
+import {
+  getElementAttribute,
+  setElementAttribute,
+} from "../utils/attributes.js";
 
 /**
  * Dialog window helper. A superset of XUL dialog.
@@ -365,7 +369,7 @@ function openDialog(
           if (bindProp) {
             (elem as any)[bindProp] = dialogData[bindKey];
           } else {
-            elem.setAttribute(bindAttr || "value", dialogData[bindKey]);
+            setElementAttribute(elem, bindAttr || "value", dialogData[bindKey]);
           }
         }
       });
@@ -410,7 +414,7 @@ function openDialog(
         if (bindProp) {
           dialogData[bindKey] = (elem as any)[bindProp];
         } else {
-          dialogData[bindKey] = elem.getAttribute(bindAttr || "value");
+          dialogData[bindKey] = getElementAttribute(elem, bindAttr || "value");
         }
       }
     });

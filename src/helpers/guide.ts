@@ -23,11 +23,13 @@ export class GuideHelper extends BasicTool {
   }
 
   async show(doc: Document) {
-    if (!doc?.ownerGlobal) {
+    // `ownerGlobal` is `documentGlobal` since Firefox 153 (Zotero 11)
+    const win = doc?.defaultView;
+    if (!win) {
       throw new Error("Document is required.");
     }
 
-    const guide = new Guide(doc.ownerGlobal);
+    const guide = new Guide(win);
     await guide.show(this._steps);
     const promise = new Promise((resolve) => {
       guide._panel.addEventListener("guide-finished", () => resolve(guide));
@@ -37,10 +39,11 @@ export class GuideHelper extends BasicTool {
   }
 
   async highlight(doc: Document, step: GuideStep) {
-    if (!doc?.ownerGlobal) {
+    const win = doc?.defaultView;
+    if (!win) {
       throw new Error("Document is required.");
     }
-    const guide = new Guide(doc.ownerGlobal);
+    const guide = new Guide(win);
     await guide.show([step]);
     const promise = new Promise((resolve) => {
       guide._panel.addEventListener("guide-finished", () => resolve(guide));

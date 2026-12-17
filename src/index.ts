@@ -15,5 +15,4 @@ export * from "./managers/keyboard.js";
 export * from "./tools/extraField.js";
 export * from "./tools/reader.js";
 export * from "./tools/ui.js";
-export * from "./utils/debugBridge.js";
 export * as wait from "./utils/wait.js";

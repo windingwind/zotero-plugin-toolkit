@@ -28,27 +28,22 @@ export class ReaderTool extends BasicTool {
   }
 
   /**
-   * Get all window readers.
+   * Get readers opened in standalone reader windows.
+   *
+   * Always empty on Zotero 11, which removed the reader window: a reader opened
+   * in a new window is a tab of a new main window.
    */
   getWindowReader(): Array<_ZoteroTypes.ReaderWindow> {
-    const Zotero_Tabs = this.getGlobal("Zotero_Tabs");
-    const windowReaders: Array<_ZoteroTypes.ReaderWindow> = [];
-    const tabs = Zotero_Tabs._tabs.map((e) => e.id);
-    for (let i = 0; i < Zotero.Reader._readers.length; i++) {
-      let flag = false;
-      for (let j = 0; j < tabs.length; j++) {
-        if (Zotero.Reader._readers[i].tabID === tabs[j]) {
-          flag = true;
-          break;
-        }
-      }
-      if (!flag) {
-        windowReaders.push(
-          Zotero.Reader._readers[i] as _ZoteroTypes.ReaderWindow,
-        );
+    // Zotero 11 can have several main windows, each with its own tabs
+    const tabIDs = new Set<string>();
+    for (const win of Zotero.getMainWindows()) {
+      for (const tab of (win as any).Zotero_Tabs?._tabs ?? []) {
+        tabIDs.add(tab.id);
       }
     }
-    return windowReaders;
+    return Zotero.Reader._readers.filter(
+      (reader) => !tabIDs.has(reader.tabID),
+    ) as Array<_ZoteroTypes.ReaderWindow>;
   }
 
   /**

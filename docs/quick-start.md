@@ -1,6 +1,6 @@
 # Quick Start
 
-Welcome to **Zotero Plugin Toolkit** – a powerful utility library to simplify Zotero plugin development across Zotero 6, 7, and 8.
+Welcome to **Zotero Plugin Toolkit** – a powerful utility library to simplify Zotero plugin development for Zotero 7 and later, including Zotero 11.
 
 This quick-start guide will walk you through installing the toolkit, setting it up in your plugin, and using key APIs.
 

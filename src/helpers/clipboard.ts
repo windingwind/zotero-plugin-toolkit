@@ -74,22 +74,8 @@ export class ClipboardHelper extends BasicTool {
     const imgTools = Components.classes[
       "@mozilla.org/image/tools;1"
     ].getService(Components.interfaces.imgITools);
-    let mimeType: string;
-    let img: unknown;
-    if (this.getGlobal("Zotero").platformMajorVersion >= 102) {
-      img = imgTools.decodeImageFromArrayBuffer(u8arr.buffer, mime);
-      mimeType = "application/x-moz-nativeimage";
-    } else {
-      mimeType = `image/png`;
-      // @ts-expect-error allow supports-interface-pointer
-      img = Components.classes[
-        "@mozilla.org/supports-interface-pointer;1"
-      ].createInstance(Components.interfaces.nsISupportsInterfacePointer);
-      (img as any).data = imgTools.decodeImageFromArrayBuffer(
-        u8arr.buffer,
-        mimeType,
-      );
-    }
+    const mimeType = "application/x-moz-nativeimage";
+    const img = imgTools.decodeImageFromArrayBuffer(u8arr.buffer, mime);
     this.transferable.addDataFlavor(mimeType);
     this.transferable.setTransferData(mimeType, img, 0);
     return this;

@@ -37,11 +37,6 @@ export class BasicTool {
         disableZLog: false,
         prefix: "",
       },
-      // Kept so that existing code setting it does not throw. It has no effect.
-      debug: {
-        disableDebugBridgePassword: false,
-        password: "",
-      },
       api: {
         pluginID: "zotero-plugin-toolkit@windingwind.com",
       },
@@ -423,14 +418,6 @@ export interface BasicOptions {
     disableConsole: boolean;
     disableZLog: boolean;
     prefix: string;
-  };
-  /**
-   * @deprecated Has no effect. The debug bridge is no longer registered by default.
-   * To enable it in development builds, call `DebugBridge.register()`.
-   */
-  debug: {
-    disableDebugBridgePassword: boolean;
-    password: string;
   };
   api: {
     pluginID: string;
